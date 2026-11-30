@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ramus 2.0 manual</title>
+<style>
+	html {
+		Font-family: serif;
+		Font-size: 16pt;
+		Color: black;
+		Background-color: tan;
+	}
+	
+	h1, h2 {
+                Font-family: sans-serif;
+                Color: saddlebrown;
+                Border-bottom: 2px solid saddlebrown;
+                Padding: 1ex 0;
+        }
+	
+	body {
+		Width: 70ex;
+		Max-width: 80%;
+		Padding: 3ex;
+		Margin: 1ex auto;
+		Line-height: 1.5em;
+		Text-align: justify;
+		Background-color: white;
+		Box-shadow: 0.5ex 0.5ex 0.5ex saddlebrown;
+	}
+	
+	#transcript { Min-height: 25em; }
+	
+	pre, code { Font-size: 0.85em; }
+
+	pre { Overflow: auto; }
+	
+	footer {
+                Border-top: 2px solid saddlebrown;
+                Padding: 1ex 0;
+	}
+</style>
+<meta name="viewport" content="width=device-width">
+
+<h1>Ramus 2.0 manual</h1>
+
+<div role="log" id="transcript">Please enable Javascript to play.</div>
+
+<footer><a href="https://notimetoplay.org/">No Time To Play</a>, 2020</footer>
+
+<div style="Display: none;">
+
+<div id="start">
+ <p>Ramus is a template for hypertext fiction or games self-contained in a single web page. Emphasis on template: to make your own, simply replace the content of an existing document. As long as <a href="#elements">certain elements</a> are left in place, it should continue to function as before.
+ 
+ <p>You need to <a href="#html">know HTML</a> to work with Ramus. I see that as a plus.
+ 
+ <p>As of 7 April 2020, this manual is a work in progress. Please excuse the mess.
+</div>
+
+<div id="html">
+ <p>Ramus documents are made of many little fragments, usually simple <code>div</code> elements. All they need to have is an ID, so you can point links at them. In Ramus 2.0, <a rel="clear" href="#links">links have all the power</a>.
+ 
+ <p>This is unlike in <a href="#history">old-style Ramus</a>, that relied on scripting for any kind of complex behavior.
+</div>
+
+<div id="elements">
+ <p>The only mandatody elements in a Ramus document are some sort of container with "transcript" as ID (you can change that, see below) and the script at the end. You'll also want a hidden section to keep the story fragments until they're needed. There should be at least one such fragment with "start" as ID (you can change that also).
+ 
+ <p>The script is short enough to fit on a sheet of paper, and should be the last thing in the file, so you can copy-paste it elsewhere easily.
+</div>
+
+<div id="history">
+ <p>Ramus was originally developed between 2011 and 2012, and continued to be used until a year later, albeit by people other than me. That version however had no future; not seeing a way forward, I simply set it aside for the best part of a decade. But people still remembered, and knowing what I know today it was a lot easier to come up with a plan. Version 2.0 is the result.
+</div>
+
+<div id="links">
+ <p>To provide interactivity, Ramus hijacks most links for its own use. To link between fragments, simply use a hash sign and its ID. 
+ 
+ <p>There are several kinds of links, set apart by custom values of the <code>rel</code> attribute:
+ 
+ <p><b>Append links</b> are the default, and simply append the destination fragment to the transcript:
+ 
+ <pre><code>&lt;a href="#history"&gt;old-style Ramus&lt;/a&gt;</code></pre>
+
+ <p><b>Continue links</b> work the same way, except they first disable all the remaining links in the transcript, forcing a decision from the reader/player:
+ 
+ <pre><code>&lt;a rel="continue" href="#chapter2"&gt;Chapter 2&lt;/a&gt;</code></pre>
+
+ <p><b>Clear links</b> delete the entire transcript so far instead, starting over visually as well:
+
+ <pre><code>&lt;a rel="clear" href="#chapter2"&gt;Chapter 2&lt;/a&gt;</code></pre>
+
+ <p>Last but not least, <b>external links</b> point to other pages, so Ramus leaves them alone; adding <code>target="_blank"</code> is up to the author:
+ 
+ <pre><code>&lt;a rel="external" href="http://author.com/"&gt;Homepage&lt;/a&gt;</code></pre>
+
+ <p>Unlike the others, external links are actually part of the standard HTML <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types">link types</a>.
+
+ <p>That's about it for now. <a rel="clear" href="#start">Start over?</a>
+</div>
+
+</div>
+
+<!-- You shouldn't need to edit below this line. -->
+
+<script>
+var START = "start";
+var TRANS = "transcript";
+var transcript = null;
+
+window.addEventListener("load", function () {
+	transcript = document.getElementById(TRANS);
+	var start = document.getElementById(START);
+	transcript.innerHTML = "";
+	advanceStory(start);
+});
+
+function advanceStory(fragment) {
+	var clone = fragment.cloneNode(true);
+	var links = clone.getElementsByTagName("a");
+	clone.removeAttribute("id"); // To avoid ending up with duplicates.
+	setupLinks(links);
+	transcript.appendChild(clone);
+	clone.scrollIntoView({behavior: "smooth"});
+}
+
+function setupLinks(links) {
+	for (var i = 0; i < links.length; i++) {
+		if (links[i].rel !== "external") {
+			links[i].addEventListener("click", linkCallback);
+			links[i].addEventListener("keydown", linkCallback);
+		}
+	}
+}
+
+function clearLinks(links) {
+	for (var i = 0; i < links.length; i++) {
+		if (links[i].rel !== "external") {
+			clearOneLink(links[i]);
+			i--;
+		}
+	}
+}
+
+function clearOneLink(element) {
+	element.outerHTML = element.innerHTML;
+}
+
+function linkCallback(event) {
+	var target_id = this.hash.slice(1);
+	var target = document.getElementById(target_id);
+	if (target === null) {
+		alert("Broken link!");
+		return;
+	}
+	if (this.rel === "clear") {
+		transcript.innerHTML = "";
+	} else if (this.rel === "continue") {
+		clearLinks(transcript.getElementsByTagName("a"));
+		transcript.appendChild(document.createElement("hr"));
+	} else {
+		clearOneLink(this);
+	}
+	advanceStory(target);
+	event.preventDefault();
+}
+</script>

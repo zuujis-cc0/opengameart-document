@@ -1,0 +1,7 @@
+[Data Entry]
+Version=1.1
+Name=Summoner
+Class=MT/Pain
+SprCode=PAIN
+Number=23
+Text=Manufactures Deadflare swarms, deploying a single Deadflare at a time to eventually overwhelm foes. Destroying it will release any internal Deadflare in the process of forming. 

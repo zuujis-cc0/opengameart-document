@@ -1,0 +1,4 @@
+[Data Entry]
+Name=Pain Lord
+Class=Bruiser
+Desc=Commander in the Brutallion Military Confederacy. Physically strong and hardy. Subject of cybernetic and chemical enhancements. Reptoid grafted to arm spits balls of acid.

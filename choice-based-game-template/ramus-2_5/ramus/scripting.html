@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ramus 2.5 scripting manual</title>
+<style>
+	html {
+		Font-family: serif;
+		Font-size: 16pt;
+		Color: midnightblue;
+		Background-color: tan;
+	}
+	
+	h1, h2 {
+                Font-family: sans-serif;
+                Color: saddlebrown;
+                Border-bottom: 2px solid saddlebrown;
+                Padding: 1ex 0;
+        }
+	
+	body {
+		Width: 70ex;
+		Max-width: 80%;
+		Padding: 3ex;
+		Margin: 1ex auto;
+		Line-height: 1.5em;
+		Text-align: justify;
+		Background-color: white;
+		Box-shadow: 0.5ex 0.5ex 0.5ex saddlebrown;
+	}
+	pre { Overflow: auto; } code { Font-size: 0.8em; }
+		
+	a { Color: blue; }
+	a:visited { Color: purple; }
+	a:hover, a:active { Color: cyan; }
+	
+	#transcript { Min-height: 25em; }
+	#transcript hr { Border: 1px solid saddlebrown; }
+	
+	footer {
+                Border-top: 2px solid saddlebrown;
+                Font-variant: small-caps;
+                Text-align: right;
+                Padding: 1ex 0;
+	}
+	footer #status { Float: left; }
+</style>
+<meta name="viewport" content="width=device-width">
+<meta name="creator" content="No Time To Play">
+
+<h1>Ramus 2.5 scripting manual</h1>
+
+ <p>Starting in version 2.2, Ramus includes a little scripting language. It was completely overhauled in version 2.4; here's what it looks like now: 
+
+<pre><code>	#do a = 1
+	&lt;p&gt;a was set to {{a}}.
+	#test a === 1
+	#iftrue &lt;p&gt;Is too!
+	#iffalse &lt;p&gt;Is not!
+</code></pre>
+
+ <p>This is more properly called a Javascript template system, but that might lead to confusion with Ramus as a whole.
+ 
+ <p>There are two kinds of constructs in the RamScript language:
+ 
+ <p><b>Expressions</b> must be in double curly braces and can appear anywhere in the text (but each must end on the same line where it begins). For example:
+ 
+ <pre><code>	&lt;p&gt;You've made {{moves}} moves so far.</code></pre>
+
+ <p>As the name implies, these can be any Javascript expression; <code>moves</code> just so happens to be one of the variables defined in Ramus.
+ 
+ <p><b>Commands</b> must appear on a line of their own; they start with a hashtag and the command name (which can contain anything except whitespace). Each command decides how to parse the rest of the line, for example to substitute expressions. Each command returns a result, if only the empty string, that replaces it in the output.
+ 
+ <!--<p>Scripts should work in any browser released from 2011 onward.-->
+
+<h2>Built-in commands</h2>
+
+ <p>As of version 2.5, there are six built-in commands:
+ 
+ <p><b><code>#do</code></b> evaluates the rest of the line as Javascript code but doesn't display anything:
+ 
+<pre><code>	#do gotLight = true;</code></pre>
+ 
+ <p>Conversely, <b><code>#literal</code></b> displays the rest of the line as-is; this is useful for including RamScript code examples, like in the guide:
+ 
+<pre><code>	#literal {{"Hello, " + "world!"}}</code></pre>
+  
+ <p><b><code>#include</code></b> evaluates the rest of the line as a Javascript expression and uses the result as a fragment ID to include in the text. Included fragments are scored, marked as visited and parsed for scripts, but their title attribute (if any) is ignored. This can be as simple as:
+
+<pre><code>	#include "ambient"</code></pre>
+
+ <p>or for a more involved example:
+
+<pre><code>	#include gotLight ? "nice-view" : "darkness"</code></pre> 
+
+ <p>which is one way to do conditional display in Ramus. 
+ 
+ <p><b><code>#test</code></b> evaluates the rest of the line as a Javascript expression and sets an internal flag:
+ 
+<pre><code>	#test lightLevel !== 0</code></pre>
+ 
+ <p>Last but not least, <b><code>#iftrue</code></b> and <b><code>#iffalse</code></b> look at the flag set by <b><code>#test</code></b> and display the rest of the line (parsed for expressions), but only if the flag is true or false, respectively:
+ 
+<pre><code>	#iftrue &lt;p&gt;You light the torch. {{inline("nice-view")}}
+	#iffalse {{include("darkness")}}
+</code></pre>
+ 
+ <p>That demonstrates another way to include other fragments in the current one.
+ 
+ <p>Naturally, you can follow a test with any number of true/false lines, and even intermingle them with other commands. They'll just keep minding the latest test performed. If you forget to include one, the "false" branch is taken, if present. 
+
+<h2>Syntax quirks</h2>
+
+ <p>There's one thing you should be aware of when using Javascript in Ramus. Because of how it's done internally, any <code>&lt;</code>, <code>&gt;</code> or <code>&amp;</code> sign you type in will reach your script as <code>&amp;lt;</code>, <code>&amp;gt;</code> and <code>&amp;amp;</code>, respectively. There's no easy way around it, either. Trouble is, that makes essential Javascript operators off-limits:
+ 
+<pre><code>	&lt;!-- This will break --&gt;
+	#test 1 <= a && a <= 10
+</code></pre>
+
+ <p>One possible solution is adding a few functions to Ramus:
+
+<pre><code>	function and(a, b) { return a &amp;&amp; b; };
+	function lt(a, b) { return a &lt; b; };
+	function lte(a, b) { return a &lt;= b; };
+	function gt(a, b) { return a &gt; b; };
+	function gte(a, b) { return a &gt;= b; };
+</code></pre>
+
+ <p>so that you can rewrite the code as follows:
+ 
+<pre><code>	#test and(lt(1, a), lt(a, 10))</code></pre>
+
+ <p>And so we inevitably end up back at Lisp (actually MUSHcode; long story).
+ 
+ <p>Starting with Ramus 2.5 these functions are included by default.
+ 
+<h2>Word of caution</h2>
+
+<p><b>RamScript is probably insecure!</b> You shouldn't use it to pull data into Ramus from outside sources. If you need to e.g. embed an image or the like, do it in static HTML.
+
+<p>Since version 2.5, errors are logged to the browser console, but otherwise ignored. This is so the story keeps going instead of stopping the player cold.
+
+<footer>
+ <a rel="author" href="https://notimetoplay.org/">No Time To Play</a>, 2021
+</footer>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ramus 2.0</title>
+<style>
+	html {
+		Font-family: serif;
+		Font-size: 16pt;
+		Color: black;
+		Background-color: tan;
+	}
+	
+	h1, h2 {
+                Font-family: sans-serif;
+                Color: saddlebrown;
+                Border-bottom: 2px solid saddlebrown;
+                Padding: 1ex 0;
+        }
+	
+	body {
+		Width: 70ex;
+		Max-width: 80%;
+		Padding: 3ex;
+		Margin: 1ex auto;
+		Line-height: 1.5em;
+		Text-align: justify;
+		Min-height: 25em;
+		Background-color: white;
+		Box-shadow: 0.5ex 0.5ex 0.5ex saddlebrown;
+	}
+	
+	footer {
+                Border-top: 2px solid saddlebrown;
+                Padding: 1ex 0;
+	}
+</style>
+<meta name="viewport" content="width=device-width">
+
+<h1>Ramus 2.0</h1>
+
+<div role="log" id="transcript">Please enable Javascript to play.</div>
+
+<footer><a href="https://notimetoplay.org/">No Time To Play</a>, 2020</footer>
+
+<div style="Display: none;">
+
+<div id="start">
+ <p>Ramus is a template for hypertext fiction or games self-contained in a single web page. <a href="#part2">Read more...</a>
+</div>
+
+<div id="part2">
+ <p>Look at the source code to see how it all works. You only need to know HTML to write your own story. <a href="#part3">Read more...</a>
+</div>
+
+<div id="part3">
+ <p>Simply replace existing content with your own. Don't mess with the script at the end unless you know what you're doing! The stylesheet is fair game though.
+
+ <p>That's it for now! Good luck! (<a rel="clear" href="#start">Start over?</a>)
+</div>
+
+</div>
+
+<!-- You shouldn't need to edit below this line. -->
+
+<script>
+var START = "start";
+var TRANS = "transcript";
+var transcript = null;
+
+window.addEventListener("load", function () {
+	transcript = document.getElementById(TRANS);
+	var start = document.getElementById(START);
+	transcript.innerHTML = "";
+	advanceStory(start);
+});
+
+function advanceStory(fragment) {
+	var clone = fragment.cloneNode(true);
+	var links = clone.getElementsByTagName("a");
+	clone.removeAttribute("id"); // To avoid ending up with duplicates.
+	setupLinks(links);
+	transcript.appendChild(clone);
+	clone.scrollIntoView({behavior: "smooth"});
+}
+
+function setupLinks(links) {
+	for (var i = 0; i < links.length; i++) {
+		if (links[i].rel !== "external") {
+			links[i].addEventListener("click", linkCallback);
+			links[i].addEventListener("keydown", linkCallback);
+		}
+	}
+}
+
+function clearLinks(links) {
+	for (var i = 0; i < links.length; i++) {
+		if (links[i].rel !== "external") {
+			clearOneLink(links[i]);
+			i--;
+		}
+	}
+}
+
+function clearOneLink(element) {
+	element.outerHTML = element.innerHTML;
+}
+
+function linkCallback(event) {
+	var target_id = this.hash.slice(1);
+	var target = document.getElementById(target_id);
+	if (target === null) {
+		alert("Broken link!");
+		return;
+	}
+	if (this.rel === "clear") {
+		transcript.innerHTML = "";
+	} else if (this.rel === "continue") {
+		clearLinks(transcript.getElementsByTagName("a"));
+		transcript.appendChild(document.createElement("hr"));
+	} else {
+		clearOneLink(this);
+	}
+	advanceStory(target);
+	event.preventDefault();
+}
+</script>

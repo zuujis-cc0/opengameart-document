@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ramus 2.3 scripting language</title>
+<style>
+	html {
+		Font-family: serif;
+		Font-size: 16pt;
+		Color: black;
+		Background-color: tan;
+	}
+	
+	h1, h2 {
+                Font-family: sans-serif;
+                Color: saddlebrown;
+                Border-bottom: 2px solid saddlebrown;
+                Padding: 1ex 0;
+        }
+	
+	body {
+		Width: 70ex;
+		Max-width: 80%;
+		Padding: 3ex;
+		Margin: 1ex auto;
+		Line-height: 1.5em;
+		Text-align: justify;
+		Background-color: white;
+		Box-shadow: 0.5ex 0.5ex 0.5ex saddlebrown;
+	}
+	code { Font-size: 0.85em; }
+	pre { Overflow: auto; }
+	
+	footer {
+                Border-top: 2px solid saddlebrown;
+                Font-variant: small-caps;
+                Padding: 1ex 0;
+	}
+</style>
+<meta name="viewport" content="width=device-width">
+<meta name="creator" content="No Time To Play">
+
+<h1>Ramus 2.3 scripting language</h1>
+
+ <p>Starting in version 2.2, Ramus includes a little scripting language. It's kind of clunky and doesn't have a name yet. The goal was to make something easy to use while keeping Ramus not too large. Here's a small sample:
+ 
+<pre><code>
+	&lt;s&gt;set a 1&lt;/s&gt; &lt;s&gt;echo $a&lt;/s&gt;
+	&lt;s&gt;test $a = 1&lt;/s&gt;
+		&lt;s&gt;iftrue echo Is too!&lt;/s&gt;
+		&lt;s&gt;iffalse echo Is not!&lt;/s&gt;
+</code></pre>
+
+ <p>Each command is contained in an <code>&lt;s&gt;</code> tag, and can appear anywhere in a story fragment; the command's output will replace its text at that point. Be careful where you put an <code>include</code> command.
+ 
+ <p>(Note: you can still use an <code>&lt;s&gt;</code> tag for its intended purpose by giving it an attribute, for example some dummy class.)
+ 
+ <p>Speaking of which, each command is made of words separated by whitespace. The first word says what <a href="#functions">built-in function</a> to call, and the rest are passed to it as arguments:
+ 
+ <pre><code>command (arg) (arg) ...</code></pre>
+ 
+ <p>Before calling the function, several conversions are performed:
+ 
+ <ul>
+  <li>The strings <code>#t</code> and <code>#f</code> become the boolean values <code>true</code> and <code>false</code>, respectively.
+  <li>Arguments that start with a dollar sign ("$") are looked up as variables in an internal dictionary. (Javascript variables are <em>not</em> directly accessible.)
+  <li>Other arguments are converted to floating-point values if at all possible.
+ </ul>
+ 
+ <p>Beware that few checks are performed on commands. Results may be silently wrong. This is so the story keeps working instead of stopping the player cold. Check the browser console for warnings to make sure.
+ 
+ <p>Scripts should work in any browser released from 2011 onward.
+
+<h2 id="functions">Built-in functions</h2>
+
+ <p>As of version 2.2, there are six built-in functions in Ramus (see below for <a href="#more-functions">later additions</a>):
+ 
+ <p>Use <b><code>set</code></b> to, well, set variables:
+ 
+ <pre><code>&lt;s&gt;set a 10&lt;/s&gt; &lt;s&gt;set b $a&lt;/s&gt;</code></pre>
+ 
+ <p>With <b><code>echo</code></b> you can display their values to the player:
+ 
+ <pre><code>&lt;s&gt;echo Right now, a is $a and b is $b&lt;/s&gt;</code></pre>
+ 
+ <p>You can display a whole other fragment with <b><code>include</code></b>:
+ 
+ <pre><code>&lt;s&gt;set choice left-path&lt;/s&gt; &lt;s&gt;include $choice&lt;/s&gt;</code></pre>
+ 
+ <p>Included fragments are scored, marked as visited and parsed for scripts, but their title attribute (if any) is ignored.
+ 
+ <p><b><code>test</code></b> checks if a condition is true and sets an internal flag accordingly:
+ 
+ <pre><code>&lt;s&gt;test $b = 10&lt;/s&gt;</code></pre>
+ 
+ <p><b><code>test</code></b> <em>doesn't</em> support full arithmetic expressions, but only a few <a href="#test-syntax">checks and comparisons</a>.
+ 
+ <p>Last but not least, <b><code>iftrue</code></b> and <b><code>iffalse</code></b> look at the internal flag set by <b><code>test</code></b> and run the rest of their arguments as a command, but only if the flag is true or false, respectively:
+ 
+ <pre><code>&lt;s&gt;iftrue echo Is too!&lt;/s&gt; &lt;s&gt;iffalse echo Is not!&lt;/s&gt;</code></pre>
+ 
+ <p>If <code>test</code> couldn't perform the check for some reason, neither branch is taken.
+ 
+<h2 id="test-syntax">Checks and comparisons</h2>
+
+ <p>The general syntax of <code>test</code> is as follows:
+ 
+ <pre><code>test operand1 comparison operand2</pre></code>
+ 
+ <p>Where <code>comparison</code> can be one of <code>=</code> (or <code>==</code>), <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code>. Note that you can't actually write a literal &lt; or &gt; in HTML code, it has to be &amp;lt; and &amp;gt; instead, respectively.
+ 
+ <p>Apart from that, there's one other form:
+ 
+ <pre><code>test visited fragment-id</pre></code>
+ 
+ <p>which does just what it seems to. The fragment id <em>doesn't</em> start with a hash sign, but can be stored in a variable just fine.
+ 
+<h2 id="more-functions">More functions</h2>
+
+ <p>As of version 2.3, there are three new functions:
+ 
+ <p><b><code>random</code></b> stores a pseudo-random floating point value from the [0, 1) interval in the given variable:
+ 
+ <pre><code>&lt;s&gt;random d&lt;/s&gt; &lt;s&gt;echo $d&lt;/s&gt;</code></pre>
+ 
+ <p><b><code>incr</code></b> and <b><code>decr</code></b> increase or decrease a numeric variable with the given step (1 by default):
+ 
+ <pre><code>&lt;s&gt;incr a 2&lt;/s&gt; &lt;s&gt;decr a&lt;/s&gt;</code></pre>
+ 
+ <p>If the variable doesn't exist already, it's initialized to 0 first.
+
+<footer>
+ <a rel="author" href="https://notimetoplay.org/">No Time To Play</a>, 2020
+</footer>

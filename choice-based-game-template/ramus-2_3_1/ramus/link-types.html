@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Ramus 2.3.1 link types</title>
+<style>
+	html {
+		Font-family: serif;
+		Font-size: 16pt;
+		Color: midnightblue;
+		Background-color: tan;
+	}
+	
+	h1, h2 {
+                Font-family: sans-serif;
+                Color: saddlebrown;
+                Border-bottom: 2px solid saddlebrown;
+                Padding: 1ex 0;
+        }
+	
+	body {
+		Width: 70ex;
+		Max-width: 80%;
+		Padding: 3ex;
+		Margin: 1ex auto;
+		Line-height: 1.5em;
+		Text-align: justify;
+		Background-color: white;
+		Box-shadow: 0.5ex 0.5ex 0.5ex saddlebrown;
+	}
+	pre code { Font-size: 0.8em; Overflow: auto; }
+		
+	a { Color: blue; }
+	a:visited { Color: purple; }
+	a:hover, a:active { Color: cyan; }
+	
+	#transcript { Min-height: 25em; }
+	#transcript hr { Border: 1px solid saddlebrown; }
+	
+	footer {
+                Border-top: 2px solid saddlebrown;
+                Font-variant: small-caps;
+                Text-align: right;
+                Padding: 1ex 0;
+	}
+	footer #status { Float: left; }
+</style>
+<meta name="viewport" content="width=device-width">
+<meta name="creator" content="No Time To Play">
+
+<h1>Ramus 2.3.1 link types</h1>
+
+ <p>To provide interactivity, Ramus hijacks most links for its own use. To link between fragments, simply use a hash sign and its ID. 
+ 
+ <p>There are several kinds of links, set apart by custom values of the <code>rel</code> attribute:
+ 
+ <p><b>Append links</b> are the default, and simply append the destination fragment to the transcript:
+ 
+ <pre><code>&lt;a href="#history"&gt;old-style Ramus&lt;/a&gt;</code></pre>
+
+ <p><b>Continue links</b> work the same way, except they first disable all the remaining links in the transcript, forcing a decision from the reader/player:
+ 
+ <pre><code>&lt;a rel="continue" href="#chapter2"&gt;Chapter 2&lt;/a&gt;</code></pre>
+
+ <p><b>Clear links</b> delete the entire transcript so far instead, starting over visually as well:
+
+ <pre><code>&lt;a rel="clear" href="#chapter2"&gt;Chapter 2&lt;/a&gt;</code></pre>
+
+ <p><b>Replace links</b> (added in version 2.3.1) are different from most others: instead of advancing the story, they get replaced by the content of the targeted fragment. This fragment is scored and marked as visited, and the scripts in it run, but the move counter doesn't change. Beware of producing invalid markup!
+
+ <pre><code>&lt;a rel="replace" href="#details"&gt;Look closely&lt;/a&gt;</code></pre>
+
+ <p><b>Reset links</b> also clear the score, move counter and visit history:
+
+ <pre><code>&lt;a rel="reset" href="#chapter2"&gt;Start over&lt;/a&gt;</code></pre>
+ 
+ <p>(As of version 2.2, reset links <em>don't</em> clear variables set by the <a href="scripting.html">scripting language</a>.)
+
+ <p>Last but not least, <b>external links</b> point to other pages, so Ramus leaves them alone; adding <code>target="_blank"</code> is up to the author:
+ 
+ <pre><code>&lt;a rel="external" href="http://author.com/"&gt;Homepage&lt;/a&gt;</code></pre>
+
+ <p>Unlike the others, external links are actually part of the standard HTML <a rel="external" href="https://developer.mozilla.org/en-US/docs/Web/HTML/Link_types">link types</a>.
+
+<footer>
+ <a rel="author" href="https://notimetoplay.org/">No Time To Play</a>, 2021
+</footer>

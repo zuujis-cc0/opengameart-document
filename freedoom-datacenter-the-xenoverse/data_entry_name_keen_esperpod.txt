@@ -1,0 +1,4 @@
+[Data Entry]
+Name=KEEN Esperpod
+Class=KEEN
+Desc=This pod entraps a creature grown from a standard bio-template to possess exceptional extrasensory perception abilities. The pod keeps the creature in a semi-conscious state and reads ESP data from its brain patterns to detect intruders and form a security network around high-value assets.

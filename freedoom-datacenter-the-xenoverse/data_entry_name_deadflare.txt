@@ -1,0 +1,7 @@
+[Data Entry]
+Version=1.1
+Name=Deadflare
+Class=MT/Skull
+SprCode=SKUL
+Number=18
+Text=Automaton originally created by Thanoperium necromancers. Overwhelms target using swarm tactics. A large swarm of Deadflare attracted to a source of Thanatos may be able to merge to create a new Summoner, thereby assuring the manufacture of new Deadflare swarms.
