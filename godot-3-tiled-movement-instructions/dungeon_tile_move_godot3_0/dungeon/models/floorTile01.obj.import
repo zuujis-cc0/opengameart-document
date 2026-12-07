@@ -1,0 +1,19 @@
+[remap]
+
+importer="wavefront_obj"
+type="Mesh"
+path="res://.import/floorTile01.obj-ac613d37d99684bfd58cd81eb7e4c8fc.mesh"
+
+[deps]
+
+files=[ "res://.import/floorTile01.obj-ac613d37d99684bfd58cd81eb7e4c8fc.mesh" ]
+
+source_file="res://models/floorTile01.obj"
+source_md5="02cf9d8672b975dff9f46cb1cb5528f6"
+
+dest_files=[ "res://.import/floorTile01.obj-ac613d37d99684bfd58cd81eb7e4c8fc.mesh", "res://.import/floorTile01.obj-ac613d37d99684bfd58cd81eb7e4c8fc.mesh" ]
+dest_md5="01638e3e237339d8b58b43c930358ebd"
+
+[params]
+
+generate_tangents=true

@@ -1,0 +1,16 @@
+# Blender v2.78 (sub 0) OBJ File: 'floorTile01.blend'
+# www.blender.org
+mtllib floorTile01.mtl
+o floorTile01
+v -1.836335 0.000000 1.836335
+v 1.836335 0.000000 1.836335
+v -1.836335 0.000000 -1.836335
+v 1.836335 0.000000 -1.836335
+vt 0.0001 0.0001
+vt 0.9999 0.0001
+vt 0.9999 0.9999
+vt 0.0001 0.9999
+vn 0.0000 1.0000 0.0000
+usemtl floorTile01
+s off
+f 1/1/1 2/2/1 4/3/1 3/4/1
